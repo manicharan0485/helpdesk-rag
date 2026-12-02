@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-sonnet-5-5"
 
+    # Stage 4: tool calling
+    devices_path: str = "data/devices.json"
+    tool_log_path: str = "logs/tool_calls.jsonl"
+
     top_k: int = 3
     # Chosen in Stage 3 (ADR-003): just below the lowest covered best-score measured
     # (0.645 over 30 covered questions), so valid questions are never blocked by the guardrail.

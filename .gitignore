@@ -19,3 +19,6 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Runtime logs (tool-call audit log contains employee emails)
+logs/

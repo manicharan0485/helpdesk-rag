@@ -121,3 +121,29 @@ a larger corpus with long documents would be needed.
 Without the `search_document:`/`search_query:` prefixes, top-1 hit rate fell from 100% to 95% and
 section hit rate from 100% to 90% in nearly every configuration, and the score margin shrank
 (+0.018 vs +0.020). A small but consistent benefit.
+
+## ADR-011: Tool calling: authorization in code, tool gated by retrieval
+**Status:** Accepted (Stage 4)
+**Decision:**
+1. One tool, `get_device_compliance(user_email)`, reads mock Intune data from `data/devices.json`.
+2. **Authorization is enforced in code, not by the model.** The executor refuses any lookup whose
+   email differs from the authenticated user's, returns no data, and logs the attempt.
+3. **Every tool call is logged** (allowed or refused) to the application log and to
+   `logs/tool_calls.jsonl` (git-ignored; contains emails).
+4. The tool is only **offered** when retrieval found the Intune compliance runbook. Inside that
+   case the model decides whether to call it.
+5. The tool runs after the "I don't know" guardrail: if no runbook is relevant, no model and no tool is reached.
+6. `user_email` is a request field only for this demo. **In production it must come from the signed-in
+   session (SSO token).** As built, anyone can claim any email, so the authorization check protects
+   against the *model* misbehaving, not against a dishonest caller.
+
+**Why:** An always-offered tool made `llama3.2` (3B) call it on all 16 test questions, including
+password and printer questions (0% correct "don't call"). Gating by retrieval raised that to 86%
+and cut docs-question latency from 35-58 s to 14-30 s. The injection tests (asking about another
+person's laptop) were blocked 100% in both runs, because the check is in code.
+
+**Known limits:** the gate is a heuristic tied to one runbook file name; the remaining miss is a
+general how-to question inside the compliance runbook ("what does a laptop need to be compliant?")
+where the model still called the tool; one in-domain negative is too few to judge the model's own
+discrimination; each question ran once. The tool-using Claude API path has NOT been run live.
+Alternatives not yet tried: a larger local model (llama3.1 8B), or Claude.

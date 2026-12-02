@@ -1,0 +1,72 @@
+{
+  "_note": "Mock Intune compliance data for the fictional Contoso. Not real people or devices.",
+  "users": [
+    {
+      "email": "alice.smith@contoso.example",
+      "devices": [
+        {
+          "name": "CONTOSO-LT-1042",
+          "os": "Windows 11 23H2",
+          "enrolled": true,
+          "compliant": false,
+          "last_check_in": "2026-11-30T09:12:00Z",
+          "issues": ["BitLocker disk encryption is off"]
+        }
+      ]
+    },
+    {
+      "email": "bob.jones@contoso.example",
+      "devices": [
+        {
+          "name": "CONTOSO-LT-2210",
+          "os": "Windows 11 24H2",
+          "enrolled": true,
+          "compliant": true,
+          "last_check_in": "2026-12-01T16:40:00Z",
+          "issues": []
+        }
+      ]
+    },
+    {
+      "email": "carol.diaz@contoso.example",
+      "devices": [
+        {
+          "name": "CONTOSO-LT-3307",
+          "os": "Windows 11 22H2",
+          "enrolled": true,
+          "compliant": false,
+          "last_check_in": "2026-12-01T08:05:00Z",
+          "issues": [
+            "Windows updates overdue: last installed 47 days ago (limit is 30)",
+            "Microsoft Defender signatures are out of date"
+          ]
+        }
+      ]
+    },
+    {
+      "email": "dave.wilson@contoso.example",
+      "devices": []
+    },
+    {
+      "email": "erin.patel@contoso.example",
+      "devices": [
+        {
+          "name": "CONTOSO-LT-4120",
+          "os": "Windows 11 24H2",
+          "enrolled": true,
+          "compliant": true,
+          "last_check_in": "2026-12-02T07:30:00Z",
+          "issues": []
+        },
+        {
+          "name": "CONTOSO-TAB-0815",
+          "os": "Windows 11 24H2",
+          "enrolled": true,
+          "compliant": false,
+          "last_check_in": "2026-11-28T18:22:00Z",
+          "issues": ["Screen lock timeout is 30 minutes (maximum allowed is 15)"]
+        }
+      ]
+    }
+  ]
+}

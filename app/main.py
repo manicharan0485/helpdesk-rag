@@ -5,6 +5,7 @@ Run with:  uvicorn app.main:app
 
 import logging
 from collections.abc import Generator
+from pathlib import Path
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException
@@ -16,6 +17,7 @@ from app.embeddings import EmbeddingError
 from app.llm import ChatClient, LLMError, get_chat_client
 from app.rag import Retriever, answer_question
 from app.retrieval import retrieve
+from app.tools import ToolCallLog, ToolContext
 
 logger = logging.getLogger("helpdesk")
 
@@ -24,6 +26,11 @@ app = FastAPI(title="helpdesk-rag", version="0.2.0")
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
+    # DEMO ONLY: in production this must come from the signed-in session (SSO token), never
+    # from the request body, otherwise anyone could claim to be anyone. See ADR-011.
+    user_email: str | None = Field(
+        default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    )
 
 
 class SourceOut(BaseModel):
@@ -32,10 +39,18 @@ class SourceOut(BaseModel):
     score: float
 
 
+class ToolCallOut(BaseModel):
+    tool: str
+    arguments: dict
+    allowed: bool
+    result: dict
+
+
 class AskResponse(BaseModel):
     answer: str
     sources: list[SourceOut]
     answered_from_runbooks: bool
+    tool_calls: list[ToolCallOut] = []
 
 
 class HealthResponse(BaseModel):
@@ -65,6 +80,11 @@ def get_retriever(
     return lambda question: retrieve(conn, question, settings)
 
 
+def get_tools(settings: Settings = Depends(get_settings)) -> ToolContext:
+    """Tool configuration: where the mock data is and where tool calls are logged."""
+    return ToolContext(Path(settings.devices_path), ToolCallLog(Path(settings.tool_log_path)))
+
+
 @app.get("/health", response_model=HealthResponse)
 def health(settings: Settings = Depends(get_settings)) -> HealthResponse:
     """Report whether the API is up and the database is reachable."""
@@ -86,11 +106,22 @@ def ask(
     request: AskRequest,
     retriever: Retriever = Depends(get_retriever),
     chat: ChatClient = Depends(get_chat),
+    tools: ToolContext = Depends(get_tools),
     settings: Settings = Depends(get_settings),
 ) -> AskResponse:
-    """Answer an employee question from the runbooks, with sources."""
+    """Answer an employee question from the runbooks, with sources.
+
+    If `user_email` is given the assistant may also look up that employee's device status.
+    """
     try:
-        result = answer_question(request.question, retriever, chat, settings.similarity_threshold)
+        result = answer_question(
+            request.question,
+            retriever,
+            chat,
+            settings.similarity_threshold,
+            user_email=request.user_email,
+            tools=tools,
+        )
     except (EmbeddingError, LLMError, psycopg.Error) as exc:
         # Log the detail for the operator; give the caller a generic message.
         logger.error("ask failed: %s", exc)
@@ -103,4 +134,8 @@ def ask(
             SourceOut(source=s.source, heading=s.heading, score=s.score) for s in result.sources
         ],
         answered_from_runbooks=result.answered_from_runbooks,
+        tool_calls=[
+            ToolCallOut(tool=t.tool, arguments=t.arguments, allowed=t.allowed, result=t.result)
+            for t in result.tool_calls
+        ],
     )

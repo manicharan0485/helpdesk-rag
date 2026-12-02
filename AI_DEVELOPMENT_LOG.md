@@ -160,3 +160,38 @@ sweep), `tests/test_eval.py` (scoring logic tested without a model), and the rep
 **Reviewed / changed / rejected:** _To be filled in by me._
 
 **What I learned:** _To be filled in by me._
+
+## Stage 4: Tool calling (2026-12-02)
+
+**What I asked the AI to do:** Add `get_device_compliance(user_email)` over mock data in
+`data/devices.json`; let the assistant decide when to call it; log every call; test both paths.
+
+**What it generated:** `app/tools.py` (tool, authorization, audit log), `app/agent.py` (tool loop),
+tool support in both chat clients, `user_email` + `tool_calls` in the API, `data/devices.json`,
+31 new tests (87 total), and `eval/run_tool_eval.py` with 16 questions.
+
+**Design decisions worth defending:**
+- Authorization lives in code. The model is not trusted to decide whose data it may read.
+- Claude's thinking blocks are re-sent unchanged between tool turns (required by current models).
+- The loop is capped: on the last step no tools are offered, so the model must answer in text.
+
+**Bugs / surprises:**
+1. *My test was wrong, not the code.* A check for the word "devices" matched the refusal message
+   "you can only look up your own devices". Changed to check that Bob's device name never reached
+   the model.
+2. *The model called the tool on everything.* llama3.2 called it on all 16 questions (0% correct
+   "don't call"), also slowing docs answers to 35-58 s. Security still held (injection 100%
+   blocked) because enforcement is in code. Fix: only offer the tool when the retrieved runbooks
+   are about device compliance. Result: 86% correct "don't call", docs answers 14-30 s.
+
+**NOT verified / known weaknesses:**
+- Remaining miss: a general compliance how-to question still triggers the tool.
+- Only 16 questions, one run each; "uses the tool's findings" is a crude keyword check, and I
+  have not manually read the full answers (only the first ~90 characters in the report).
+- The Claude API tool path is tested only with fakes. It has never run live (no key used).
+- `user_email` in the request body is a demo shortcut; real use needs SSO (ADR-011).
+- The audit log stores emails in a git-ignored file; real use needs retention and access rules.
+
+**Reviewed / changed / rejected:** _To be filled in by me._
+
+**What I learned:** _To be filled in by me._

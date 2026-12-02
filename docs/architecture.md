@@ -54,3 +54,20 @@ flowchart LR
 | `llm.py` | `LLM_PROVIDER` switch: Ollama or Anthropic chat client |
 | `prompts.py` | System prompt (cite sources, no outside knowledge) |
 | `main.py` | FastAPI: `GET /health`, `POST /ask` |
+
+## Stage 4: tool calling
+
+```mermaid
+flowchart LR
+    Q[Question + signed-in user email] --> R[Retrieve + guardrail]
+    R -->|no relevant runbook| NF["I don't know"]
+    R -->|relevant| G{Compliance runbook retrieved?}
+    G -- No --> L1[LLM answers from docs]
+    G -- Yes --> L2[LLM may call get_device_compliance]
+    L2 --> A{Email == signed-in user?}
+    A -- No --> D[Refuse, log, no data]
+    A -- Yes --> T[Read data/devices.json, log]
+    T --> L3[LLM final answer + runbook steps]
+    D --> L3
+```
+Every tool call (allowed or refused) is written to `logs/tool_calls.jsonl`.
