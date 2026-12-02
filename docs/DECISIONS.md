@@ -165,6 +165,7 @@ Alternatives not yet tried: a larger local model (llama3.1 8B), or Claude.
    so a gate on answers would be flaky. The gate catches regressions in chunking, prefixes and
    the threshold, not in prompt wording.
 **Known limits:** the gate's limits (95%, 0%) were set from the Stage 3 baseline of 100% on this
-one set, so they only catch regressions, not real-world quality. CI installs Ollama with its
-official install script, which is a download-and-run from the internet; pinning a version or
-using a container image would be stricter.
+one set, so they only catch regressions, not real-world quality. The first CI run failed in the
+retrieval-eval job at the "install Ollama with its install script" step (the log needs a GitHub
+login, so the exact error was not read). CI now uses the official `ollama/ollama` image as a
+service container instead; it is tagged `latest`, so pinning a version would be stricter.

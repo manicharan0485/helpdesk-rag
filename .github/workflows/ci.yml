@@ -66,6 +66,9 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U helpdesk" --health-interval 5s
           --health-timeout 3s --health-retries 10
+      ollama:
+        image: ollama/ollama:latest
+        ports: ["11434:11434"]
     env:
       DATABASE_URL: postgresql://helpdesk:helpdesk@127.0.0.1:5432/helpdesk
     steps:
@@ -75,12 +78,13 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - name: Install Ollama and the embedding model
+      - name: Pull the embedding model into the Ollama service
+        timeout-minutes: 10
         run: |
-          curl -fsSL https://ollama.com/install.sh | sh
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags && break; sleep 2; done
-          ollama pull nomic-embed-text
+          curl -sf http://127.0.0.1:11434/api/pull -d '{"model":"nomic-embed-text","stream":false}'
       - name: Retrieval eval (fails the PR if quality drops)
+        timeout-minutes: 10
         run: |
           python -m eval.run_eval --reingest --title "CI retrieval eval" \
             --output eval/ci_report.md --min-hit-at-k 0.95 --max-false-reject 0.0
