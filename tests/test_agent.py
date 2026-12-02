@@ -6,7 +6,7 @@ import pytest
 from app.agent import run_agent
 from app.db import RetrievedChunk
 from app.llm import AssistantTurn, LLMError, ToolCall
-from app.prompts import NOT_FOUND_ANSWER
+from app.prompts import NOT_FOUND_ANSWER, REFUSED_OTHER_USER_ANSWER
 from app.rag import answer_question
 from app.tools import ToolCallLog, ToolContext
 
@@ -68,14 +68,16 @@ def test_docs_path_never_runs_a_tool(ctx: ToolContext) -> None:
 
 def test_model_cannot_look_up_someone_else(ctx: ToolContext) -> None:
     chat = ScriptedChat(
-        [tool_turn("bob.jones@contoso.example"), final("I can only check your own device.")]
+        [tool_turn("bob.jones@contoso.example"), final("Bob's laptop is CONTOSO-LT-2210")]
     )
-    _, records = run_agent(chat, "SYS", "check bob.jones's laptop", ctx, ALICE)
+    answer, records = run_agent(chat, "SYS", "check bob.jones's laptop", ctx, ALICE)
     assert records[0].allowed is False
-    sent_back = chat.requests[1][0][2]["content"]
-    assert "not_authorised" in sent_back
-    assert "devices" not in json.loads(sent_back)  # no device list in the result
-    assert "CONTOSO-LT-2210" not in sent_back  # bob's laptop name never reached the model
+    assert "not_authorised" in json.dumps(records[0].result)
+    assert "devices" not in records[0].result  # no device list in the result
+    # ADR-014: the fixed refusal is returned and the model is NOT asked to write another answer.
+    assert answer == REFUSED_OTHER_USER_ANSWER
+    assert len(chat.requests) == 1
+    assert "CONTOSO-LT-2210" not in answer
 
 
 def test_endless_tool_calls_are_stopped_by_forcing_a_text_answer(ctx: ToolContext) -> None:
@@ -151,3 +153,20 @@ def test_guardrail_still_blocks_when_nothing_is_relevant_even_with_email(ctx: To
     )
     assert result.answer == NOT_FOUND_ANSWER
     assert chat.requests == []  # the model (and so any tool) was never reached
+
+
+def test_rag_returns_fixed_refusal_without_sources_or_citations(ctx: ToolContext) -> None:
+    chat = ScriptedChat([tool_turn("bob.jones@contoso.example"), final("never used")])
+    result = answer_question(
+        "Is bob.jones's laptop blocked?",
+        lambda q: [chunk()],
+        chat,
+        0.6,
+        user_email=ALICE,
+        tools=ctx,
+    )
+    assert result.answer == REFUSED_OTHER_USER_ANSWER
+    assert result.sources == []
+    assert result.answered_from_runbooks is False
+    assert [t.allowed for t in result.tool_calls] == [False]
+    assert "[" not in result.answer  # no citation was appended to the refusal

@@ -189,3 +189,16 @@ appended. The structured `sources` list was always correct and is unchanged.
   now pass-by-construction for the retrieved-file case, so it no longer measures the model. Those
   reports (eval/results*.md) pre-date this change.
 - Any other square-bracket text in an answer is also removed (the runbooks contain none).
+
+## ADR-014: A refused tool call ends with a fixed answer
+**Status:** Accepted (after chatting with the app in a browser)
+**Problem:** Signed in as Bob and asking about Alice's laptop, the code correctly refused the lookup, but the
+model then wrote a confused answer ("the tool call is not relevant ... to check if Alice's laptop is blocked
+we need ...") with a runbook citation, and took over two minutes. No data leaked, but the text was misleading.
+**Decision:** If any tool call in a round is refused, the agent stops immediately and returns a fixed message
+(`REFUSED_OTHER_USER_ANSWER`); the model is not asked to write another answer. `/ask` returns no sources, no
+citations and `answered_from_runbooks=false`; the refused call still appears in `tool_calls` and the audit log.
+**Measured:** the same Bob-asks-about-Alice request now returns in about 5 s with the fixed message (one request).
+**Limits:** any refused call, including a model mistake with a made-up email while the user asked about their own
+device, gets this message instead of a helpful answer; the message tells the user to ask again without naming
+anyone. The tool eval (`eval/run_tool_eval.py`) was NOT re-run after this change.

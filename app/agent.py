@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 from app.llm import ChatClient, LLMError, Message
+from app.prompts import REFUSED_OTHER_USER_ANSWER
 from app.tools import TOOLS, ToolCallRecord, ToolContext
 
 MAX_STEPS = 3  # at most 2 rounds of tool calls, then a final answer
@@ -39,9 +40,11 @@ def run_agent(
                 "raw": turn.raw,
             }
         )
+        refused = False
         for call in turn.tool_calls:
             result, record = tools.execute(call, authenticated_email)
             records.append(record)
+            refused = refused or not record.allowed
             messages.append(
                 {
                     "role": "tool",
@@ -50,4 +53,7 @@ def run_agent(
                     "content": json.dumps(result),
                 }
             )
+        if refused:
+            # Don't let the model improvise around a refusal (ADR-014): fixed answer, no more calls.
+            return REFUSED_OTHER_USER_ANSWER, records
     raise LLMError("The model kept calling tools without answering")

@@ -275,3 +275,11 @@ adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, o
 of the retrieved files. I also stopped the containers after the Compose check, which made the page
 say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
 ingest time out (120 s) once.
+
+### Stage 5 follow-up 2: refused lookups (found by chatting in the browser)
+I chatted with the app in the browser pane. Four tests passed (VPN question, off-topic refusal, a tool lookup
+for the signed-in user). The fifth, Bob asking about Alice's laptop, was safe (refused in code, logged) but the
+model's answer around the refusal was confused and cited a runbook, and took over two minutes. Fix (ADR-014):
+after a refused call the agent returns a fixed message without another model call (5 s for the same request).
+Tests: one updated, one added (98 total). Not re-run: the live tool eval. The reviewed/learned parts are still
+mine to fill in.

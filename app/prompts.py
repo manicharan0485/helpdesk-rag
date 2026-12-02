@@ -3,6 +3,14 @@
 from app.db import RetrievedChunk
 
 # Returned WITHOUT calling the model when retrieval finds nothing relevant (ADR-007).
+# Returned instead of a model-written answer when the model tried to look up someone else's
+# device (ADR-014). Fixed text, so a small model cannot garble or leak anything around a refusal.
+REFUSED_OTHER_USER_ANSWER = (
+    "I can only look up the device status of the account you are signed in with, "
+    "so I can't check anyone else's device. If you have a problem with your own device, "
+    "ask me about it without naming another person."
+)
+
 NOT_FOUND_ANSWER = (
     "I don't know. I couldn't find this in the IT runbooks. "
     "Please contact the Service Desk or raise a ticket."

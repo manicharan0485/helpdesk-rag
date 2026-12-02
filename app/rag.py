@@ -74,6 +74,10 @@ def answer_question(
     else:
         answer = chat.complete(SYSTEM_PROMPT, build_user_prompt(question, relevant))
 
+    if any(not r.allowed for r in records):
+        # A refused lookup ends with the fixed refusal text: no sources, no citations (ADR-014).
+        return AskResult(answer, [], answered_from_runbooks=False, tool_calls=records)
+
     # Second safety layer: the model itself may decide the excerpts do not help. A refusal
     # must not come with sources attached, so report it exactly like the guardrail does.
     if answer.lower().startswith("i don't know"):
