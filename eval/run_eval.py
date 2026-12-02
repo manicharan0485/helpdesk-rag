@@ -457,6 +457,20 @@ def run_sweep(base: Settings, questions: list[Question], database_url: str, outp
     print(f"Saved {output}")
 
 
+def check_gates(
+    metrics: RetrievalMetrics, min_hit_at_k: float | None, max_false_reject: float | None
+) -> list[str]:
+    """Return a message per failed quality gate (empty list = all gates pass). Used by CI."""
+    failures: list[str] = []
+    if min_hit_at_k is not None and metrics.source_hit_at_k < min_hit_at_k:
+        failures.append(f"source hit@k {metrics.source_hit_at_k:.0%} < required {min_hit_at_k:.0%}")
+    if max_false_reject is not None and metrics.covered_false_reject > max_false_reject:
+        failures.append(
+            f"guardrail false-reject {metrics.covered_false_reject:.0%} > allowed {max_false_reject:.0%}"
+        )
+    return failures
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate helpdesk-rag.")
     parser.add_argument("--questions", type=Path, default=Path("eval/questions.yaml"))
@@ -475,6 +489,14 @@ def main() -> None:
     parser.add_argument("--top-k", type=int)
     parser.add_argument("--threshold", type=float)
     parser.add_argument("--database-url", default=None)
+    parser.add_argument(
+        "--min-hit-at-k", type=float, help="Exit with an error if source hit@k is below this"
+    )
+    parser.add_argument(
+        "--max-false-reject",
+        type=float,
+        help="Exit with an error if the guardrail wrongly rejects more than this share of covered questions",
+    )
     args = parser.parse_args()
 
     settings = get_settings()
@@ -515,6 +537,10 @@ def main() -> None:
     if args.output:
         args.output.write_text(report, encoding="utf-8")
         print(f"Saved {args.output}")
+    metrics = compute_retrieval_metrics(records, settings.top_k, settings.similarity_threshold)
+    failures = check_gates(metrics, args.min_hit_at_k, args.max_false_reject)
+    if failures:
+        raise SystemExit("EVAL GATE FAILED: " + "; ".join(failures))
 
 
 if __name__ == "__main__":

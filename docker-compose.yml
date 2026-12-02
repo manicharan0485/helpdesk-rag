@@ -1,4 +1,11 @@
-# Stage 1: database only. Stage 5 adds api, ollama and frontend services.
+# Whole stack:  docker compose up --build
+# Then open http://localhost:8080 (or the FRONTEND_PORT from your .env)
+#
+# Services: db (Postgres + pgvector), ollama (local models), model-pull and ingest (one-shot
+# setup jobs), api (FastAPI), frontend (React build served by nginx, forwards /api to the API).
+#
+# Settings are read from your .env (git-ignored) for the few ${...} values below, so a key for
+# the Claude API never needs to appear in this file.
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -7,10 +14,79 @@ services:
       POSTGRES_PASSWORD: helpdesk   # local dev only, not a real secret
       POSTGRES_DB: helpdesk
     ports:
-      - "5432:5432"
+      - "5432:5432"   # also lets pytest and the eval scripts on the host reach it
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U helpdesk -d helpdesk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    # Not published to the host on purpose: a native Ollama on this machine already uses 11434.
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: download the models into the ollama volume (about 2.3 GB the first time).
+  model-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - ollama pull nomic-embed-text && ollama pull ${OLLAMA_CHAT_MODEL:-llama3.2}
+    restart: "no"
+
+  # One-shot: load the runbooks into the database.
+  ingest:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      model-pull:
+        condition: service_completed_successfully
+    environment: &app-env
+      DATABASE_URL: postgresql://helpdesk:helpdesk@db:5432/helpdesk
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://ollama:11434}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2}
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+    command: ["python", "-m", "app.ingest"]
+    restart: "no"
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      ingest:
+        condition: service_completed_successfully
+    environment: *app-env
+    ports:
+      - "8000:8000"
+    volumes:
+      - toollogs:/srv/logs   # the tool-call audit log survives restarts
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"   # set FRONTEND_PORT in .env if 8080 is taken
 
 volumes:
   pgdata:
+  ollama:
+  toollogs:

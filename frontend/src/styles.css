@@ -1,0 +1,19 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1c1e21; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 96px; }
+h1 { font-size: 1.4rem; }
+.hint { color: #5c6370; font-size: 0.9rem; }
+.who { display: block; margin: 12px 0 20px; font-size: 0.9rem; }
+article { margin-bottom: 20px; }
+.question { font-weight: 600; margin: 0 0 6px; }
+.answer { background: #fff; border: 1px solid #d9dce1; border-radius: 8px; padding: 12px 14px; white-space: pre-wrap; }
+.answer.unknown { border-color: #e0b34a; background: #fffaf0; }
+.answer p { margin: 0 0 8px; }
+.tool { font-size: 0.85rem; color: #0a7a3d; }
+.sources { margin: 8px 0 0; padding-left: 18px; font-size: 0.85rem; white-space: normal; }
+.score { color: #7a808c; }
+.error { color: #b00020; }
+form { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 12px calc(50% - 380px); background: #fff; border-top: 1px solid #d9dce1; }
+@media (max-width: 800px) { form { padding: 12px 16px; } }
+input { flex: 1; padding: 10px; font-size: 1rem; border: 1px solid #c3c7ce; border-radius: 6px; }
+button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 6px; background: #1a5fd0; color: #fff; cursor: pointer; }
+button:disabled { background: #9aa7bd; cursor: not-allowed; }

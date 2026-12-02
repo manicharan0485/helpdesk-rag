@@ -195,3 +195,37 @@ tool support in both chat clients, `user_email` + `tool_calls` in the API, `data
 **Reviewed / changed / rejected:** _To be filled in by me._
 
 **What I learned:** _To be filled in by me._
+
+
+## Stage 5: Frontend, Docker Compose, CI (2026-12-02)
+
+**What I asked the AI to do:** React + TypeScript chat page with clickable sources, a Compose
+file with api, db, ollama and frontend, GitHub Actions running ruff, pytest and the eval on every
+PR, and the README.
+
+**What it generated:** `frontend/` (Vite, App.tsx, api.ts, nginx.conf, Dockerfile), the API
+`Dockerfile`, a six-service `docker-compose.yml`, `.github/workflows/ci.yml`, a pass/fail gate
+for the eval (`--min-hit-at-k`, `--max-false-reject`) with 3 tests, CORS for the dev server,
+README, ADR-012.
+
+**Decisions to defend:** the CI eval is retrieval-only, not full answers (ADR-012); `/api`
+proxying instead of CORS in Docker; Ollama port not published; no streaming.
+
+**Bugs / surprises:**
+1. A shell heredoc in my command failed silently and wrote no frontend files; I noticed because
+   the listing was empty, and rewrote them with the file tool.
+2. Port 8080 on this machine was already used by another project's container, so the frontend
+   port became configurable (`FRONTEND_PORT`).
+3. PowerShell mangled JSON quotes passed to curl.exe; used Invoke-RestMethod instead.
+
+**NOT verified:**
+- The `ollama` and `model-pull` compose services were never started (2.3 GB download). I tested
+  the rest of the stack using the host's Ollama through `DOCKER_OLLAMA_BASE_URL`.
+- The GitHub Actions workflow could not be run locally; it is unproven until it runs on GitHub.
+- The UI was checked by loading it and asking one question in a browser, not tested
+  automatically; there are no frontend tests.
+- Claude API path still never run live.
+
+**Reviewed / changed / rejected:** _To be filled in by me._
+
+**What I learned:** _To be filled in by me._

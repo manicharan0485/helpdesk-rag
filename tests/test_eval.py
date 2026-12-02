@@ -7,6 +7,7 @@ from eval.run_eval import (
     AnswerRecord,
     Question,
     RetrievalRecord,
+    check_gates,
     compute_answer_metrics,
     compute_retrieval_metrics,
     load_questions,
@@ -123,3 +124,35 @@ def test_error_counts_as_incorrect() -> None:
     a = answer(UNCOVERED, False, error="boom")
     assert not a.correct
     assert compute_answer_metrics([a]).errors == 1
+
+
+def _metrics(hit_at_k: float, false_reject: float):
+    """Build metrics from two covered questions' worth of fake records is overkill; use a stub."""
+    from eval.run_eval import RetrievalMetrics
+
+    return RetrievalMetrics(
+        k=3,
+        threshold=0.6,
+        n_covered=20,
+        n_uncovered=4,
+        source_hit_at_1=hit_at_k,
+        source_hit_at_k=hit_at_k,
+        section_hit_at_k=hit_at_k,
+        covered_false_reject=false_reject,
+        uncovered_rejected=0.0,
+        avg_retrieval_seconds=0.1,
+    )
+
+
+def test_gates_pass_when_metrics_meet_the_limits() -> None:
+    assert check_gates(_metrics(1.0, 0.0), 0.9, 0.05) == []
+
+
+def test_gates_fail_with_a_message_per_problem() -> None:
+    failures = check_gates(_metrics(0.8, 0.10), 0.9, 0.05)
+    assert len(failures) == 2
+    assert "hit@k" in failures[0] and "false-reject" in failures[1]
+
+
+def test_gates_are_skipped_when_no_limit_is_given() -> None:
+    assert check_gates(_metrics(0.0, 1.0), None, None) == []

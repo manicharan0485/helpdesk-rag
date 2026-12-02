@@ -8,7 +8,7 @@
 | 2 /ask API + guardrail + LLM clients | DONE with local llama3.2 (39 tests pass; Claude API path NOT run live) |
 | 3 Evaluation | DONE (42 questions, threshold 0.60 chosen from measurements; see eval/results.md) |
 | 4 Tool calling | DONE with local llama3.2 (87 tests pass; Claude tool path NOT run live) |
-| 5 Frontend, Docker Compose, CI | Not started |
+| 5 Frontend, Docker Compose, CI | DONE except: full compose with its own Ollama container not run; CI not yet seen green (see below) |
 
 ## Machine setup (Windows 11, 31.5 GB RAM, no NVIDIA GPU)
 Installed and working (Stage 1):
@@ -44,3 +44,18 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/ask -Method Post -ContentType 'appl
 To use Claude instead: put `ANTHROPIC_API_KEY=...` in `.env` (never in chat or git) and set `LLM_PROVIDER=anthropic`.
 
 
+
+
+## Run the whole stack (Stage 5)
+```powershell
+docker compose up --build      # db, ollama + model download, ingest, api, frontend
+# open http://localhost:8080   (FRONTEND_PORT in .env changes the port)
+```
+Frontend development: `cd frontend; npm install; npm run dev` (open http://localhost:5173, the
+API must be running on 127.0.0.1:8000). Retrieval gate locally:
+`python -m eval.run_eval --min-hit-at-k 0.95 --max-false-reject 0`.
+
+Verified in Stage 5: both images build; with `DOCKER_OLLAMA_BASE_URL=http://host.docker.internal:11434`
+(the host's Ollama) ingest loaded 52 chunks, /health reported the database up, and a docs question
+and a tool question were answered through nginx; the page rendered and answered in a browser.
+NOT verified: the `ollama` and `model-pull` services (2.3 GB download not run), the Claude path.

@@ -147,3 +147,24 @@ general how-to question inside the compliance runbook ("what does a laptop need 
 where the model still called the tool; one in-domain negative is too few to judge the model's own
 discrimination; each question ran once. The tool-using Claude API path has NOT been run live.
 Alternatives not yet tried: a larger local model (llama3.1 8B), or Claude.
+
+## ADR-012: Frontend, Compose layout and CI gate
+**Status:** Accepted (Stage 5)
+**Decisions:**
+1. **Frontend:** React + TypeScript (Vite), one page, no UI library, no streaming. Sources link to
+   the runbook files on GitHub. Streaming was skipped: with a local model the wait is mostly
+   before the first token, and it would add complexity to both API and UI for little gain.
+2. **Same-origin `/api`:** nginx (Docker) and the Vite dev proxy both forward `/api/*` to FastAPI,
+   so the browser needs no CORS in Docker. CORS is allowed only for the Vite dev origin.
+3. **Compose:** `db`, `ollama` (not published, a host Ollama may already use 11434),
+   `model-pull` and `ingest` as one-shot jobs, `api`, `frontend`. The API image is built without
+   `.env`; the few settings that vary come from `${...}` and your git-ignored `.env`.
+4. **CI:** ruff, pytest (with a pgvector service), frontend build, and a **retrieval-only** eval
+   gate (source hit@k >= 95%, zero valid questions blocked) using the real embedding model. The
+   chat model is NOT run in CI: a 3B model on a shared CPU runner is slow and its output varies,
+   so a gate on answers would be flaky. The gate catches regressions in chunking, prefixes and
+   the threshold, not in prompt wording.
+**Known limits:** the gate's limits (95%, 0%) were set from the Stage 3 baseline of 100% on this
+one set, so they only catch regressions, not real-world quality. CI installs Ollama with its
+official install script, which is a download-and-run from the internet; pinning a version or
+using a container image would be stricter.

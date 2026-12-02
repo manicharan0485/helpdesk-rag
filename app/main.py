@@ -9,6 +9,7 @@ from pathlib import Path
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app import db
@@ -21,7 +22,16 @@ from app.tools import ToolCallLog, ToolContext
 
 logger = logging.getLogger("helpdesk")
 
-app = FastAPI(title="helpdesk-rag", version="0.2.0")
+app = FastAPI(title="helpdesk-rag", version="0.3.0")
+
+# Allow the Vite dev server (npm run dev) to call the API. In Docker the browser talks to nginx on
+# the same origin, so no CORS is needed there. Only these exact origins, no wildcard.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
 
 
 class AskRequest(BaseModel):
