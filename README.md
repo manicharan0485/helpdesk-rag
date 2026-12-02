@@ -50,16 +50,41 @@ docker compose up --build
 ```
 
 Then open <http://localhost:8080>. (If 8080 is taken, set `FRONTEND_PORT` in `.env`.) Answers on
-a CPU-only machine take roughly 15 to 60 seconds. To use the Claude API instead of the local
-model, put `ANTHROPIC_API_KEY=...` in a `.env` file (never in git) and set
-`LLM_PROVIDER=anthropic`. That path is **not verified against the live API** (see limitations).
+a CPU-only machine take roughly 15 to 60 seconds, sometimes over a minute for device questions.
 
 Developer setup (tests, eval, `npm run dev`) is in [HANDOFF.md](HANDOFF.md).
 
+## Using Claude instead of the local model
+
+The chat model is switchable: `LLM_PROVIDER=ollama` (default, local, free) or
+`LLM_PROVIDER=anthropic` (Claude API, faster, no 2 GB model). Embeddings always stay local.
+
+1. Create a `.env` file (copy `.env.example`; `.env` is git-ignored). Add your own key there,
+   never in the repo or in a chat:
+   ```
+   LLM_PROVIDER=anthropic
+   ANTHROPIC_API_KEY=your-key-here
+   ```
+2. Check the integration with your key (3 small real API calls: a plain answer, a tool request,
+   and a full tool round-trip):
+   ```powershell
+   python -m app.check_claude
+   ```
+3. Run the app as usual (`docker compose up --build` passes these settings into the API).
+
+**Status: implemented and unit-tested with fake clients, but never run against the live API by
+the author.** `python -m app.check_claude` is how to verify it; the model ID in `ANTHROPIC_MODEL`
+is also unconfirmed. Tool use and the refusal handling for Claude go through the same agent code
+as the local model (ADR-010, ADR-011, ADR-014).
+
 ## Screenshot
 
-<!-- TODO(owner): add a screenshot or GIF of the chat page here, e.g. docs/demo.gif -->
-_Screenshot placeholder._
+The chat page with three real turns (local `llama3.2`). The first question was asked as the demo
+user Alice: the assistant looked up her device and answered from the runbook with sources. The
+second is out of scope, so it says "I don't know". The third was asked as Bob about Alice's
+laptop: the lookup is refused in code.
+
+![Chat page: a device question answered with sources, an "I don't know", and a refused lookup](docs/demo.png)
 
 ## Evaluation results
 

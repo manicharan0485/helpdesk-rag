@@ -59,3 +59,5 @@ Verified in Stage 5: both images build; with `DOCKER_OLLAMA_BASE_URL=http://host
 (the host's Ollama) ingest loaded 52 chunks, /health reported the database up, and a docs question
 and a tool question were answered through nginx; the page rendered and answered in a browser.
 Later the full stack was also run on a clean volume with `docker compose up --build`: model-pull downloaded both models, ingest loaded the runbooks, and a Wi-Fi question was answered through nginx in 43 s. NOT verified: the Claude path. Observed: in that answer the model cited [vpn-troubleshooting.md] in its text although the correct source (shown in the sources list) was wifi-and-network.md, the known citation-naming weakness.
+
+Claude check: put ANTHROPIC_API_KEY in .env, then `python -m app.check_claude` (3 live calls). Not yet run by anyone; model ID unconfirmed.

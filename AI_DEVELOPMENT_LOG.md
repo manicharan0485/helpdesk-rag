@@ -285,3 +285,11 @@ Tests: one updated, one added (98 total). Not re-run: the live tool eval. The re
 mine to fill in.
 
 Tool eval re-run after the refusal fix (22:59): metrics identical, injection cases 35/47 s to 10 s. Built `eval/tool_report.html` (inline-SVG chart) and checked it in the browser pane; my first version had a script bug (`top` is a reserved browser name), found from the console error and fixed. Screenshot saved as docs/tool_eval_report.jpg. Still single runs on 15 questions.
+
+### README screenshot and Claude self-check
+Took a real screenshot of the chat page after running three turns in the browser pane (Alice device lookup,
+off-topic refusal, Bob refused for Alice) and saved it as docs/demo.png; the README placeholder is replaced and
+the image caption says which user asked what. The Claude path was still "never run live", so I added
+`python -m app.check_claude` (3 real calls: plain answer, tool request, full tool round-trip; key from .env, never
+printed) plus a README section on enabling Claude. Tests (3, all with fakes) pass; I have NOT run it against the live
+API because there is no key here, so the Claude integration remains unverified until the owner runs that command.
