@@ -21,7 +21,8 @@ class RetrievedChunk:
 
 def connect(database_url: str) -> psycopg.Connection:
     """Open a connection, make sure the vector extension exists, and register the vector type."""
-    conn = psycopg.connect(database_url, autocommit=True)
+    # connect_timeout: fail after 10 s instead of hanging forever (see ADR-008).
+    conn = psycopg.connect(database_url, autocommit=True, connect_timeout=10)
     conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
     register_vector(conn)
     return conn

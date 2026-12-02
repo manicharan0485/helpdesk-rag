@@ -58,3 +58,20 @@ embedding (the model was trained with these). Use `127.0.0.1`, not `localhost`, 
 `localhost` on this Windows machine caused a 10 second connection stall via IPv6 (see log).
 **Not yet measured:** whether the prefixes improve the hit rate. Stage 3 can compare with and
 without them.
+
+## ADR-009: Two-layer "I don't know", and prompt wording tested on the real model
+**Status:** Accepted
+**Decision:** Layer 1 is the retrieval-score guardrail (no model call). Layer 2 is the model
+itself: if it answers "I don't know", the API reports no sources and `answered_from_runbooks=false`.
+The system prompt says to refuse only when NONE of the excerpts is relevant.
+**Why:** The score threshold is imperfect (hotel expenses scored 0.587, above the 0.55 guess),
+so a second layer catches what it lets through. A strict refusal rule made llama3.2 over-refuse,
+so the wording was changed after testing on the real model (see log).
+**Open:** both layers are tuned on a handful of questions. Stage 3 measures false refusals and
+false answers on 24 questions and sets the threshold (ADR-003).
+
+## ADR-010: Claude call settings
+**Status:** Accepted, not yet verified live
+**Decision:** `AnthropicChat` sends no `temperature` and uses `output_config.effort = "low"`.
+**Why:** Current Claude models reject non-default sampling parameters, and a grounded lookup
+does not need deep reasoning. A `refusal` stop reason raises an error (HTTP 503 to the caller).

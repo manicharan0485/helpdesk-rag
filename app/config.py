@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     llm_provider: str = "ollama"  # "ollama" or "anthropic"
 
-    ollama_base_url: str = "http://localhost:11434"
+    ollama_base_url: str = "http://127.0.0.1:11434"
     ollama_embed_model: str = "nomic-embed-text"
     ollama_chat_model: str = "llama3.1"
 

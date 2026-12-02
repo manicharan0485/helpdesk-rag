@@ -27,7 +27,9 @@ def test_ingest_twice_does_not_duplicate(conn) -> None:
 def test_retrieve_returns_top_k_best_first_with_scores(conn) -> None:
     ingest(conn, Path("docs/runbooks"), Settings(), embedder=fake_embed_many)
     results = retrieve(
-        conn, "VPN error 809 network connection could not be established", Settings(),
+        conn,
+        "VPN error 809 network connection could not be established",
+        Settings(),
         embedder=fake_embed,
     )
     assert len(results) == 3

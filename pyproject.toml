@@ -32,5 +32,13 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# The prompt is prose; wrapping it would change the wording the model sees.
+"app/prompts.py" = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's Depends(...) in argument defaults is the framework's normal pattern.
+extend-immutable-calls = ["fastapi.Depends"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

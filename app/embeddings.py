@@ -18,9 +18,7 @@ def _embed(
     owns_client = client is None
     client = client or httpx.Client(timeout=120)
     try:
-        response = client.post(
-            f"{base_url}/api/embed", json={"model": model, "input": texts}
-        )
+        response = client.post(f"{base_url}/api/embed", json={"model": model, "input": texts})
         response.raise_for_status()
         embeddings = response.json()["embeddings"]
     except (httpx.HTTPError, KeyError, ValueError) as exc:

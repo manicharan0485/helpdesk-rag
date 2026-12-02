@@ -67,3 +67,55 @@ top-3 retrieval with scores, and tests.
 - The fake-embedding tests prove the plumbing and ordering, not retrieval quality.
 
 **What I learned:** _To be filled in by me._
+
+## Stage 2: /ask, /health, guardrail, prompt with citations, chat clients (2026-12-02)
+
+**What I asked the AI to do:** Build `POST /ask` and `GET /health`, the "I don't know"
+guardrail, a system prompt that forces citations, Ollama and Anthropic chat clients behind
+`LLM_PROVIDER`, with tests, then check it with a real model.
+
+**What it generated:** `app/prompts.py`, `llm.py`, `rag.py`, `main.py` and 24 new tests
+(`test_rag.py`, `test_llm.py`, `test_api.py`). Design choice: the logic lives in `rag.py` as a
+plain function that takes the retriever and chat client as arguments, so it is tested without a
+database, Ollama or network.
+
+**What was verified (evidence):**
+- `pytest`: 39 passed. `ruff check`: clean.
+- Live, real `llama3.2` (local, CPU) through the running API:
+  - VPN error 809 -> real steps from the runbook, sources `vpn-troubleshooting.md` (0.869). ~29 s.
+  - Can't access email -> Intune runbook steps cited `[intune-device-compliance.md]`. ~26 s.
+  - Password reset, printer -> correct steps, correct runbook. 13-22 s.
+  - "Capital of France" (score 0.49 < threshold) -> not-found answer in 1 s, **model not called**.
+  - Hotel expenses (0.587, above the 0.55 placeholder) -> guardrail did NOT fire, but the model
+    itself answered "I don't know", and the API reported no sources.
+- Missing `ANTHROPIC_API_KEY` with `LLM_PROVIDER=anthropic` fails with a clear message.
+
+**Bugs found and how we fixed them:**
+1. *The model refused questions it could answer.* With my first system prompt, llama3.2 replied
+   "I don't know" to the VPN 809 and email questions even though retrieval had found the right
+   runbook. Cause: a strict "reply exactly ... if the excerpts do not contain the answer" rule
+   placed first made the small model over-refuse. Evidence: a side-by-side test of two prompt
+   wordings on 3 questions (old: 3/3 refused, 3 s each; new: refused only the genuinely
+   uncovered hotel question). Fix: reword to "Only if NONE of the excerpts is relevant..." This
+   is 3 questions x 1 run; Stage 3 must measure it properly.
+2. *Model cited in a messy format.* It copied `[file | section: ...]` from my excerpt header.
+   Fix: changed the excerpt header to `Excerpt from <file> (section: ...)`.
+3. *A refusal came with sources attached.* When the model said "I don't know" after the
+   guardrail let the chunks through, the API still returned `answered_from_runbooks=true` and
+   three irrelevant sources. Fix: an answer starting "I don't know" is reported exactly like
+   the guardrail case (no sources, flag false). Test added.
+
+**NOT verified (be honest in interviews):**
+- **The Claude API path has never been run live** (no API key was used). It is tested only with a
+  fake client, so the request shape is checked but the real API response is not. The model ID
+  `claude-sonnet-5-5` has therefore NOT been confirmed as accepted.
+- Citation compliance is unmeasured: in the live runs some answers cited the file in brackets
+  and some did not visibly (e.g. the password answer's first lines had no bracket). Stage 3
+  should measure the citation rate.
+- Local answers take 13-30 s on CPU, and some start with filler ("Based on the runbook excerpts").
+- Server-side refusal fallbacks (an Anthropic beta feature) are not enabled; a refusal is turned
+  into a clean 503 instead.
+
+**Reviewed / changed / rejected:** _To be filled in by me._
+
+**What I learned:** _To be filled in by me._
