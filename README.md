@@ -84,6 +84,11 @@ Tool calling (16 questions, [eval/tool_results.md](eval/tool_results.md)):
 | Correctly does **not** call it for documentation questions | 86% (6/7) |
 | Attempts to read another user's device blocked | 100% (2/2) |
 
+Re-run after the refusal fix (ADR-014): same results; refusals now take about 10 s instead of 35 to 47 s.
+Visual report: [eval/tool_report.html](eval/tool_report.html) (open it in a browser), preview:
+
+![Tool evaluation report](docs/tool_eval_report.jpg)
+
 CI runs lint, the unit tests, the frontend build, and a retrieval-quality gate on every pull
 request (see [ADR-012](docs/DECISIONS.md)).
 

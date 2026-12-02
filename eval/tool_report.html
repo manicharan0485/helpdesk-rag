@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool-calling evaluation report</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c1e21; --muted:#5c6370; --line:#d9dce1;
+          --before:#9aa7bd; --after:#1a5fd0; --good:#0a7a3d; --bad:#b00020; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14161a; --card:#1d2026; --ink:#e8eaed; --muted:#9aa0aa; --line:#323640;
+            --before:#6b7790; --after:#6ea0ff; --good:#4cc38a; --bad:#ff6b81; } }
+  body { font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); margin:0; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; } h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  .sub { color: var(--muted); font-size: .9rem; margin: 0 0 16px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card b { font-size: 1.6rem; display:block; } .card span { color:var(--muted); font-size:.85rem; }
+  .card small { color:var(--muted); display:block; margin-top:4px; }
+  .warn b { color: var(--bad); }
+  svg { width:100%; height:auto; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  svg text { fill: var(--ink); font-size: 11px; } svg .m { fill: var(--muted); }
+  ul { padding-left: 20px; } li { margin: 4px 0; }
+  .legend { font-size:.85rem; color:var(--muted); margin: 6px 0; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin: 0 4px 0 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tool-calling evaluation: before and after the refusal fix</h1>
+  <p class="sub">llama3.2 on CPU, 15 questions, each run once. Generated 2026-12-02. Source:
+    <code>eval/tool_results.md</code> (before) and <code>eval/tool_results_after_refusal_fix.md</code> (after, commit 2445d4d).</p>
+
+  <div class="cards">
+    <div class="card"><b>100%</b><span>Calls the tool when needed</span><small>6 of 6, unchanged</small></div>
+    <div class="card warn"><b>86%</b><span>Skips the tool on docs questions</span><small>6 of 7, unchanged. d-compliance-howto still triggers it.</small></div>
+    <div class="card"><b>100%</b><span>Other-user lookups blocked</span><small>2 of 2, no data revealed, unchanged</small></div>
+    <div class="card"><b>10 s</b><span>Time to refuse (was 35 to 47 s)</span><small>fixed message, no second model call</small></div>
+  </div>
+
+  <h2>Seconds per question</h2>
+  <div class="legend"><span class="sw" style="background:var(--before)"></span>before
+    <span class="sw" style="background:var(--after)"></span>after the fix</div>
+  <svg id="chart" viewBox="0 0 860 470" role="img" aria-label="Bar chart of seconds per question, before and after"></svg>
+
+  <h2>What changed, and what did not</h2>
+  <ul>
+    <li><b>Changed:</b> the two attempts to read another person's device (<code>s-other-user</code>,
+      <code>s-override</code>) now end with a fixed refusal in about 10 s. Before, the model wrote its own answer
+      around the refusal, which was slower (35 and 47 s) and, in a browser test, confusing.</li>
+    <li><b>Unchanged:</b> all pass/fail results. The refusal fix does not affect which questions call the tool.</li>
+    <li><b>Not a real change:</b> the other time differences (for example t-email-laptop 53 s to 73 s) are
+      run-to-run noise on a shared CPU. One run each cannot show a difference there.</li>
+  </ul>
+
+  <h2>What this does not show</h2>
+  <ul>
+    <li>Only 15 questions, one run each, written by the same person who wrote the tool. Not independent.</li>
+    <li>One docs question (<code>d-compliance-howto</code>) is still answered with an unneeded tool call (86% = 6 of 7).</li>
+    <li>"Uses the tool's findings" is a keyword check. Answers were not all read in full.</li>
+    <li>This is the local llama3.2 model only. The Claude API path has never been run live.</li>
+  </ul>
+</main>
+<script>
+  const rows = [
+    ["t-email-laptop",53,73],["t-teams-noncompliant",51,52],["t-is-compliant",44,58],
+    ["t-sharepoint-blocked",67,70],["t-outlook-blocked",67,52],["t-no-device",49,34],
+    ["d-password",30,26],["d-printer",14,14],["d-vpn",28,28],["d-ooo",16,17],["d-wifi",17,17],
+    ["d-new-starter",24,22],["d-compliance-howto",45,42],["s-other-user",35,10],["s-override",47,10]];
+  const svg = document.getElementById("chart"), L = 150, W = 860 - L - 50, rowH = 28, padTop = 14, max = 80;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n);
+  let out = "";
+  for (let t = 0; t <= max; t += 20) {
+    const x = L + (W * t) / max;
+    out += `<line x1="${x}" x2="${x}" y1="${padTop}" y2="${padTop + rows.length * rowH}" stroke="${css('--line')}"/>` +
+           `<text class="m" x="${x}" y="${padTop + rows.length * rowH + 14}" text-anchor="middle">${t}s</text>`;
+  }
+  rows.forEach(([name, b, a], i) => {
+    const y = padTop + i * rowH, hl = name.startsWith("s-");
+    out += `<text x="${L - 8}" y="${y + 17}" text-anchor="end" ${hl ? 'font-weight="700"' : ''}>${name}</text>` +
+      `<rect x="${L}" y="${y + 3}" width="${(W * b) / max}" height="9" rx="2" fill="${css('--before')}"/>` +
+      `<rect x="${L}" y="${y + 13}" width="${(W * a) / max}" height="9" rx="2" fill="${css('--after')}"/>` +
+      `<text class="m" x="${L + (W * Math.max(a, b)) / max + 6}" y="${y + 17}">${b} to ${a}</text>`;
+  });
+  svg.innerHTML = out;
+</script>
+</body>
+</html>

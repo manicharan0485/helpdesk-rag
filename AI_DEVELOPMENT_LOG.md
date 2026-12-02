@@ -283,3 +283,5 @@ model's answer around the refusal was confused and cited a runbook, and took ove
 after a refused call the agent returns a fixed message without another model call (5 s for the same request).
 Tests: one updated, one added (98 total). Not re-run: the live tool eval. The reviewed/learned parts are still
 mine to fill in.
+
+Tool eval re-run after the refusal fix (22:59): metrics identical, injection cases 35/47 s to 10 s. Built `eval/tool_report.html` (inline-SVG chart) and checked it in the browser pane; my first version had a script bug (`top` is a reserved browser name), found from the console error and fixed. Screenshot saved as docs/tool_eval_report.jpg. Still single runs on 15 questions.

@@ -201,4 +201,4 @@ citations and `answered_from_runbooks=false`; the refused call still appears in 
 **Measured:** the same Bob-asks-about-Alice request now returns in about 5 s with the fixed message (one request).
 **Limits:** any refused call, including a model mistake with a made-up email while the user asked about their own
 device, gets this message instead of a helpful answer; the message tells the user to ask again without naming
-anyone. The tool eval (`eval/run_tool_eval.py`) was NOT re-run after this change.
+anyone. The tool eval was re-run after this change (`eval/tool_results_after_refusal_fix.md`): pass/fail results identical (100% tool when needed, 86% no tool on docs questions, 100% injection blocked), and the two injection cases now take about 10 s instead of 35 to 47 s. Other timing differences are single-run noise.
