@@ -49,3 +49,12 @@ with `TestClient`.
 not-found answer and **do not call the model**.
 **Why:** Saves cost and removes the chance of the model inventing an answer when retrieval
 found nothing relevant. The model is also instructed to say it doesn't know, as a second layer.
+
+## ADR-008: nomic-embed-text task prefixes and 127.0.0.1 for local services
+**Status:** Accepted
+**Decision:** Prefix chunks with `search_document: ` and questions with `search_query: ` before
+embedding (the model was trained with these). Use `127.0.0.1`, not `localhost`, in local URLs.
+**Why:** The prefixes are the model's documented usage and help questions land near their answer.
+`localhost` on this Windows machine caused a 10 second connection stall via IPv6 (see log).
+**Not yet measured:** whether the prefixes improve the hit rate. Stage 3 can compare with and
+without them.

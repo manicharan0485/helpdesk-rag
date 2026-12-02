@@ -1,17 +1,17 @@
-# HANDOFF
+﻿# HANDOFF
 
 ## Status
 | Stage | State |
 |---|---|
 | 0 Plan, docs, 8 runbooks | DONE (awaiting user review) |
-| 1 Ingestion + retrieval | Not started |
+| 1 Ingestion + retrieval | DONE (15 tests pass with DB; live-checked with real embeddings) |
 | 2 /ask API + guardrail + LLM clients | Not started |
 | 3 Evaluation | Not started |
 | 4 Tool calling | Not started |
 | 5 Frontend, Docker Compose, CI | Not started |
 
 ## Machine setup (Windows 11, 31.5 GB RAM, no NVIDIA GPU)
-Needed before Stage 1 can be run:
+Installed and working (Stage 1):
 - Python 3.12 (machine currently has only 3.14)
 - Docker Desktop running (for PostgreSQL + pgvector)
 - Ollama with `nomic-embed-text` and a chat model (`llama3.1` or smaller `llama3.2`)
@@ -21,3 +21,15 @@ Copy `.env.example` to `.env` and fill it in. Never commit `.env`.
 ## Known problems
 - The "not found" threshold is a guess until Stage 3.
 - Runbook UI steps are unverified fiction.
+
+
+## Run it
+```powershell
+docker compose up -d                      # PostgreSQL + pgvector
+py -3.12 -m venv .venv; .\.venv\Scripts\python -m pip install -e ".[dev]"
+Copy-Item .env.example .env               # then edit if needed
+.\.venv\Scripts\python -m app.ingest      # load runbooks
+.\.venv\Scripts\python -m pytest -q
+```
+Ollama models needed: `nomic-embed-text`, `llama3.2` (`ollama pull <name>`).
+Use `127.0.0.1`, not `localhost` (IPv6 stall on Windows, ADR-008).
