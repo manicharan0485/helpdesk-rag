@@ -8,7 +8,7 @@
 | 2 /ask API + guardrail + LLM clients | DONE with local llama3.2 (39 tests pass; Claude API path NOT run live) |
 | 3 Evaluation | DONE (42 questions, threshold 0.60 chosen from measurements; see eval/results.md) |
 | 4 Tool calling | DONE with local llama3.2 (87 tests pass; Claude tool path NOT run live) |
-| 5 Frontend, Docker Compose, CI | DONE except: full compose with its own Ollama container not run. CI green on GitHub (commit 8cad86f, after one fix) |
+| 5 Frontend, Docker Compose, CI | DONE (full compose incl. its own Ollama verified 2026-12-02). CI green on GitHub (commit 8cad86f, after one fix) |
 
 ## Machine setup (Windows 11, 31.5 GB RAM, no NVIDIA GPU)
 Installed and working (Stage 1):
@@ -58,4 +58,4 @@ API must be running on 127.0.0.1:8000). Retrieval gate locally:
 Verified in Stage 5: both images build; with `DOCKER_OLLAMA_BASE_URL=http://host.docker.internal:11434`
 (the host's Ollama) ingest loaded 52 chunks, /health reported the database up, and a docs question
 and a tool question were answered through nginx; the page rendered and answered in a browser.
-NOT verified: the `ollama` and `model-pull` services (2.3 GB download not run), the Claude path.
+Later the full stack was also run on a clean volume with `docker compose up --build`: model-pull downloaded both models, ingest loaded the runbooks, and a Wi-Fi question was answered through nginx in 43 s. NOT verified: the Claude path. Observed: in that answer the model cited [vpn-troubleshooting.md] in its text although the correct source (shown in the sources list) was wifi-and-network.md, the known citation-naming weakness.

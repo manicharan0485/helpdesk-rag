@@ -219,8 +219,10 @@ proxying instead of CORS in Docker; Ollama port not published; no streaming.
 3. PowerShell mangled JSON quotes passed to curl.exe; used Invoke-RestMethod instead.
 
 **NOT verified:**
-- The `ollama` and `model-pull` compose services were never started (2.3 GB download). I tested
-  the rest of the stack using the host's Ollama through `DOCKER_OLLAMA_BASE_URL`.
+- (Resolved later the same day.) I first tested the stack with the host's Ollama; then ran the
+  full `docker compose up --build`: models downloaded, ingest ran, a Wi-Fi question was answered
+  in 43 s. That answer's text cited the wrong runbook file (vpn-troubleshooting.md) while the
+  sources list was right, a known weakness.
 - The GitHub Actions workflow could not be run locally. First run: retrieval-eval failed at the Ollama install-script step (log needs login, cause unread); switched to an Ollama service container and the second run (8cad86f) passed all jobs.
 - The UI was checked by loading it and asking one question in a browser, not tested
   automatically; there are no frontend tests.

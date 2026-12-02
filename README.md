@@ -105,8 +105,8 @@ request (see [ADR-012](docs/DECISIONS.md)).
 - **Tool gating is a heuristic** tied to one runbook; one general how-to question still
   triggers the tool.
 - The CI retrieval gate does not run the chat model, so answer quality is not gated.
-- The full Compose stack with its own Ollama container (`model-pull`) has not been run end to
-  end here; see [HANDOFF.md](HANDOFF.md) for what was and wasn't verified.
+- The model sometimes names the wrong runbook in its answer text (seen once in the Compose check:
+  it cited the VPN runbook for a Wi-Fi question) even though the sources list is correct.
 - Runbook content is fictional and the UI steps in it are not real.
 
 ## Next steps
