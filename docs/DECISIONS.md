@@ -20,11 +20,12 @@ chunks keep related steps together and give meaningful citations.
 **To measure:** chunk size, overlap and top-k are tuned against the eval set (Stage 3).
 
 ## ADR-003: "I don't know" similarity threshold
-**Status:** Pending
-**Decision:** Start with a guessed value of 0.55 (clearly marked as a guess), then **replace it
-with a value chosen from measured scores** of covered vs uncovered questions in Stage 3.
-**Why pending:** A guessed threshold is not defensible. We will record the score
-distributions and the chosen cut-off here.
+**Status:** Accepted in Stage 3: **0.60**. Evidence and limits are in "Stage 3 outcomes" at the
+end of this file.
+**Original plan:** Start with a guessed value of 0.55 (clearly marked as a guess), then replace
+it with a value chosen from measured scores of covered vs uncovered questions.
+**Why:** A guessed threshold is not defensible. The final value comes from measured scores plus
+an explicit rule (never block a valid question), not from the best number on one test set.
 
 ## ADR-004: Local LLM (Ollama) vs hosted API (Claude)
 **Status:** Accepted
@@ -75,3 +76,48 @@ false answers on 24 questions and sets the threshold (ADR-003).
 **Decision:** `AnthropicChat` sends no `temperature` and uses `output_config.effort = "low"`.
 **Why:** Current Claude models reject non-default sampling parameters, and a grounded lookup
 does not need deep reasoning. A `refusal` stop reason raises an error (HTTP 503 to the caller).
+
+## Stage 3 outcomes (measured; resolves ADR-002, ADR-003 and ADR-008)
+
+**Setup:** 42 questions in two sets: `eval/questions.yaml` (20 covered, 4 uncovered, easy phrasing)
+and `eval/holdout.yaml` (10 covered, 8 uncovered, lazy phrasing and near-topic IT questions).
+Model: llama3.2 on CPU, temperature 0. Each configuration was run ONCE (run-to-run noise was
+not measured), so differences of one question are not conclusive.
+
+### ADR-003 threshold: 0.55 (guess) -> 0.60
+| Threshold | Set | Guardrail rejects uncovered | Guardrail wrongly rejects covered | End-to-end correct "I don't know" | Covered answered |
+|---|---|---|---|---|---|
+| 0.55 (guess) | main | 25% | 0% | 100% | 100% |
+| 0.55 (guess) | hold-out | 0% | 0% | 100% | 100% |
+| 0.648 (best cut-off on main set) | hold-out | 62% | 10% | 88% | 90% |
+| **0.60 (chosen)** | main | 75% | 0% | 100% | 100% |
+| **0.60 (chosen)** | hold-out | 0% | 0% | 100% | 100% |
+
+What the scores showed: on the main set a clean cut-off existed (covered >= 0.657, uncovered <= 0.638,
+margin +0.020). On the hold-out set the groups overlapped (covered >= 0.645, uncovered up to 0.755,
+margin -0.110): near-topic questions such as "reset my Mac password" score higher than some valid
+questions. So **no single score threshold separates covered from uncovered**, and the cut-off
+that was optimal on the main set (0.648) wrongly blocked a valid question and made the full
+system worse on the hold-out set.
+
+Decision rule: a false refusal (blocking a valid question) is worse than an extra model call, because
+the model's own refusal (ADR-009) catches most uncovered questions. So the threshold is set just
+below the lowest covered best-score seen across all 30 covered questions (0.645): **0.60**.
+
+Limits of this decision: the hold-out set was used to choose between thresholds, so it is no longer
+untouched, and there is no independent test data left. 0.60 is a judgement call backed by 42
+questions written by the same author as the runbooks. At 0.60 the guardrail rejected 0 of 8
+near-topic hold-out questions; all of them relied on the model refusing. Real employee questions
+and a stronger relevance check (a reranker, or an LLM relevance judge) are the next improvements.
+
+### ADR-002 chunking and top-k: unchanged (1200 chars, 200 overlap, top-k 3)
+Sweep of chunk size 300/500/800/1200 x overlap 0/100/200 x top-k 1/3/5 (`eval/sweep_results.md`):
+**no measurable difference** on these questions (100% hit rate everywhere with prefixes on;
+margin identical). The runbook sections are short, so chunk size rarely changes what is retrieved.
+Defaults were kept because nothing justified changing them. This set cannot rank chunk settings;
+a larger corpus with long documents would be needed.
+
+### ADR-008 task prefixes: keep them
+Without the `search_document:`/`search_query:` prefixes, top-1 hit rate fell from 100% to 95% and
+section hit rate from 100% to 90% in nearly every configuration, and the score margin shrank
+(+0.018 vs +0.020). A small but consistent benefit.

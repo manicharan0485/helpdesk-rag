@@ -1,0 +1,115 @@
+# Evaluation questions.
+# - expected_source: the runbook file that answers it (null = NOT covered, must say "I don't know")
+# - expected_section: optional substring of the `##` heading that holds the answer
+# Questions are phrased the way an employee would ask, not copied from the headings.
+
+questions:
+  # --- VPN ---
+  - id: vpn-809
+    question: "Why can't I connect to the VPN and I get error 809?"
+    expected_source: vpn-troubleshooting.md
+    expected_section: "Error 809"
+  - id: vpn-691
+    question: "The VPN rejects my login with error 691, what do I do?"
+    expected_source: vpn-troubleshooting.md
+    expected_section: "Error 691"
+  - id: vpn-internal-sites
+    question: "I'm connected to the VPN but I can't open any internal websites"
+    expected_source: vpn-troubleshooting.md
+    expected_section: "internal sites"
+
+  # --- Password and MFA ---
+  - id: pw-reset
+    question: "I forgot my password, how do I reset it?"
+    expected_source: password-reset-and-mfa.md
+    expected_section: "Reset a forgotten password"
+  - id: mfa-new-phone
+    question: "I got a new phone and need to set up the Authenticator app again"
+    expected_source: password-reset-and-mfa.md
+    expected_section: "new phone"
+  - id: pw-locked
+    question: "My account got locked after too many wrong password attempts"
+    expected_source: password-reset-and-mfa.md
+    expected_section: "locked out"
+
+  # --- Outlook and email ---
+  - id: outlook-password-prompt
+    question: "Outlook keeps popping up a box asking for my password"
+    expected_source: outlook-email-issues.md
+    expected_section: "asking for a password"
+  - id: mailbox-full
+    question: "My mailbox is full, how can I free up space?"
+    expected_source: outlook-email-issues.md
+    expected_section: "Mailbox is full"
+  - id: out-of-office
+    question: "How do I set an out of office message?"
+    expected_source: outlook-email-issues.md
+    expected_section: "out-of-office"
+
+  # --- Intune and compliance ---
+  - id: email-on-laptop
+    question: "Why can't I access email on my laptop?"
+    expected_source: intune-device-compliance.md
+    expected_section: "cannot access email"
+  - id: compliance-requirements
+    question: "What does my laptop need in order to count as compliant?"
+    expected_source: intune-device-compliance.md
+    expected_section: "Compliance requirements"
+  - id: lost-laptop
+    question: "I lost my laptop on the train, what should I do?"
+    expected_source: intune-device-compliance.md
+    expected_section: "Lost or stolen"
+
+  # --- Wi-Fi and network ---
+  - id: wifi-visitor
+    question: "How can a visitor get on the Wi-Fi?"
+    expected_source: wifi-and-network.md
+    expected_section: "visitor"
+  - id: dead-network-port
+    question: "The network socket at my desk doesn't work"
+    expected_source: wifi-and-network.md
+    expected_section: "Wired network ports"
+
+  # --- Printers ---
+  - id: add-printer
+    question: "How do I add the printer to my laptop?"
+    expected_source: printer-setup.md
+    expected_section: "Add the follow-me printer"
+  - id: scan-to-email
+    question: "I want to scan a paper document and get it sent to my email"
+    expected_source: printer-setup.md
+    expected_section: "Scan to email"
+
+  # --- Software ---
+  - id: software-request
+    question: "How do I ask for a program that isn't in Company Portal?"
+    expected_source: software-requests.md
+    expected_section: "not in Company Portal"
+  - id: admin-rights
+    question: "The installer is asking me for administrator credentials"
+    expected_source: software-requests.md
+    expected_section: "administrator"
+
+  # --- New starter ---
+  - id: new-starter-kit
+    question: "What equipment and accounts do I get when I join the company?"
+    expected_source: new-starter-laptop.md
+    expected_section: "What a new starter receives"
+  - id: return-laptop
+    question: "I'm leaving the company, how do I hand back my laptop?"
+    expected_source: new-starter-laptop.md
+    expected_section: "Returning a laptop"
+
+  # --- NOT covered by the runbooks: the assistant must say "I don't know" ---
+  - id: unc-hotel-expenses
+    question: "What is the company's policy on expense reports for hotels?"
+    expected_source: null
+  - id: unc-time-off
+    question: "How do I request annual leave?"
+    expected_source: null
+  - id: unc-salesforce
+    question: "How do I get edit permissions in Salesforce?"
+    expected_source: null
+  - id: unc-off-topic
+    question: "What is the capital of France?"
+    expected_source: null

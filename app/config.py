@@ -27,8 +27,9 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-sonnet-5-5"
 
     top_k: int = 3
-    # Placeholder guess. ADR-003: Stage 3 replaces this with a measured value.
-    similarity_threshold: float = 0.55
+    # Chosen in Stage 3 (ADR-003): just below the lowest covered best-score measured
+    # (0.645 over 30 covered questions), so valid questions are never blocked by the guardrail.
+    similarity_threshold: float = 0.60
     chunk_max_chars: int = 1200
     chunk_overlap_chars: int = 200
 

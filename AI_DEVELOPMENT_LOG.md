@@ -119,3 +119,44 @@ database, Ollama or network.
 **Reviewed / changed / rejected:** _To be filled in by me._
 
 **What I learned:** _To be filled in by me._
+
+## Stage 3: Evaluation and tuning (2026-12-02)
+
+**What I asked the AI to do:** Write 20 covered + 4 uncovered questions, an eval script that reports
+retrieval hit rate, correct "I don't know" rate and latency, then tune chunk size, overlap, top-k and
+the threshold, with before/after numbers.
+
+**What it generated:** `eval/questions.yaml`, `eval/holdout.yaml`, `eval/run_eval.py` (with a tuning
+sweep), `tests/test_eval.py` (scoring logic tested without a model), and the reports in `eval/`.
+
+**Headline numbers (final config: 1200 / 200 / top-3 / threshold 0.60, llama3.2):**
+- Main set: 100% of covered questions answered with the right runbook as source; 100% correct
+  "I don't know" on uncovered; guardrail alone rejected 75% of uncovered (was 25% at 0.55);
+  answer text names the right runbook file 90%; average latency 17.5 s.
+- Hold-out set: 100% / 100%; guardrail alone rejected 0% of the near-topic uncovered questions
+  (the model refused them all); citation naming 80%; 14.8 s.
+
+**What went wrong or surprised us (the useful part):**
+1. *My first tuning result was a mirage.* A threshold of 0.648 looked perfect on the main set
+   (margin +0.020). On the harder hold-out set it falsely blocked a valid question and the full
+   system got worse (90% answered, 88% correct "I don't know"). Without the second question set I
+   would have shipped a threshold that only worked on easy questions.
+2. *The model's own refusal does most of the work.* At 0.55 the guardrail caught 0 of 8 hold-out
+   uncovered questions, yet end-to-end "I don't know" was 100%. At 0.648 a changed set of excerpts
+   even made the model invent an answer for "book a meeting room" (one question, one run: could be
+   noise, but it is a warning).
+3. *Chunk size, overlap and top-k did nothing here.* The honest result is "no measurable change";
+   I did not invent a before/after. The task prefixes did help a little (100% vs 95% top-1).
+4. *The hold-out set is not truly independent* and was used to pick the threshold, so it is spent.
+
+**NOT verified / known weaknesses:**
+- Each configuration ran once: no measurement of run-to-run variation.
+- 42 questions, all written by the same author as the runbooks. Real user questions are needed.
+- Citation naming is only 80-90%: the right runbook is returned as a source, but the answer text
+  does not always name it. Improving that is a candidate for later.
+- Latency is local CPU llama3.2 (13-19 s); not representative of the Claude API path, which has
+  still not been run live.
+
+**Reviewed / changed / rejected:** _To be filled in by me._
+
+**What I learned:** _To be filled in by me._

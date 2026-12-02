@@ -1,0 +1,75 @@
+# Harder hold-out set. Written AFTER the threshold was chosen from eval/questions.yaml,
+# to test whether that threshold generalises to lazy phrasing and near-topic IT questions
+# the runbooks do not cover. Same format as questions.yaml.
+#
+# Caveat: the same person (and AI) wrote the runbooks and both question sets, so this is
+# still not an independent test. Real employee questions would be a better one.
+
+questions:
+  # --- covered, but vague / lazy phrasing ---
+  - id: h-vpn-short
+    question: "vpn wont connect 809"
+    expected_source: vpn-troubleshooting.md
+    expected_section: "Error 809"
+  - id: h-pw-expired
+    question: "can't log in, I think my password expired"
+    expected_source: password-reset-and-mfa.md
+    expected_section: "Password expiry"
+  - id: h-2fa-phone
+    question: "I changed my phone and now the 2fa codes don't work"
+    expected_source: password-reset-and-mfa.md
+    expected_section: "phone"
+  - id: h-phishing
+    question: "Someone emailed asking for my login details, what should I do?"
+    expected_source: outlook-email-issues.md
+    expected_section: "phishing"
+  - id: h-offline
+    question: "Outlook says it's working offline and my emails won't send"
+    expected_source: outlook-email-issues.md
+    expected_section: "Cannot send or receive"
+  - id: h-bitlocker
+    question: "Do I need BitLocker turned on for my work laptop?"
+    expected_source: intune-device-compliance.md
+    expected_section: "Compliance requirements"
+  - id: h-teams-blocked
+    question: "Teams is blocked on my laptop, it says the device isn't compliant"
+    expected_source: intune-device-compliance.md
+    expected_section: "cannot access email"
+  - id: h-printer-offline
+    question: "the printer in the corridor says offline"
+    expected_source: printer-setup.md
+    expected_section: "offline"
+  - id: h-badge
+    question: "My badge doesn't work at the printer"
+    expected_source: printer-setup.md
+    expected_section: "Badge not recognised"
+  - id: h-install-app
+    question: "Can I install an app myself from the Start menu?"
+    expected_source: software-requests.md
+    expected_section: "Install approved software"
+
+  # --- NOT covered: near-topic IT questions and unrelated ones ---
+  - id: h-unc-mac
+    question: "How do I reset my Mac password?"
+    expected_source: null
+  - id: h-unc-zoom
+    question: "How do I set up a Zoom webinar?"
+    expected_source: null
+  - id: h-unc-mobile
+    question: "How do I get a company mobile phone?"
+    expected_source: null
+  - id: h-unc-room
+    question: "How do I book a meeting room?"
+    expected_source: null
+  - id: h-unc-travel
+    question: "What is the process for claiming travel expenses?"
+    expected_source: null
+  - id: h-unc-holidays
+    question: "How many vacation days do I get each year?"
+    expected_source: null
+  - id: h-unc-linux
+    question: "How do I configure a new Linux server?"
+    expected_source: null
+  - id: h-unc-ceo
+    question: "Who is the CEO of Contoso?"
+    expected_source: null

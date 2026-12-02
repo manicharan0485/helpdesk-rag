@@ -31,6 +31,14 @@ def _embed(
     return embeddings
 
 
+def embed_raw(
+    texts: list[str], base_url: str, model: str, client: httpx.Client | None = None
+) -> list[list[float]]:
+    """Embed texts exactly as given, with no task prefix (used by the evaluation to test
+    whether the prefixes help, ADR-008)."""
+    return _embed(texts, base_url, model, client)
+
+
 def embed_documents(
     texts: list[str], base_url: str, model: str, client: httpx.Client | None = None
 ) -> list[list[float]]:

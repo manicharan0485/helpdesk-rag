@@ -6,7 +6,7 @@
 | 0 Plan, docs, 8 runbooks | DONE (awaiting user review) |
 | 1 Ingestion + retrieval | DONE (15 tests pass with DB; live-checked with real embeddings) |
 | 2 /ask API + guardrail + LLM clients | DONE with local llama3.2 (39 tests pass; Claude API path NOT run live) |
-| 3 Evaluation | Not started |
+| 3 Evaluation | DONE (42 questions, threshold 0.60 chosen from measurements; see eval/results.md) |
 | 4 Tool calling | Not started |
 | 5 Frontend, Docker Compose, CI | Not started |
 
@@ -42,3 +42,4 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod -Uri http://127.0.0.1:8000/ask -Method Post -ContentType 'application/json' -Body '{"question":"Why can I not connect to the VPN, error 809?"}'
 ```
 To use Claude instead: put `ANTHROPIC_API_KEY=...` in `.env` (never in chat or git) and set `LLM_PROVIDER=anthropic`.
+
