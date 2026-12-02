@@ -12,7 +12,7 @@
 
 ## Machine setup (Windows 11, 31.5 GB RAM, no NVIDIA GPU)
 Installed and working (Stage 1):
-- Python 3.12 (machine currently has only 3.14)
+- Python 3.12.10 (installed alongside the system 3.14; the project venv uses 3.12)
 - Docker Desktop running (for PostgreSQL + pgvector)
 - Ollama with `nomic-embed-text` and a chat model (`llama3.1` or smaller `llama3.2`)
 
