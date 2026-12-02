@@ -221,7 +221,7 @@ proxying instead of CORS in Docker; Ollama port not published; no streaming.
 **NOT verified:**
 - The `ollama` and `model-pull` compose services were never started (2.3 GB download). I tested
   the rest of the stack using the host's Ollama through `DOCKER_OLLAMA_BASE_URL`.
-- The GitHub Actions workflow could not be run locally; it is unproven until it runs on GitHub.
+- The GitHub Actions workflow could not be run locally. First run: retrieval-eval failed at the Ollama install-script step (log needs login, cause unread); switched to an Ollama service container and the second run (8cad86f) passed all jobs.
 - The UI was checked by loading it and asking one question in a browser, not tested
   automatically; there are no frontend tests.
 - Claude API path still never run live.
