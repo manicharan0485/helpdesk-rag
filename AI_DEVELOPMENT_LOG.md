@@ -120,6 +120,17 @@ database, Ollama or network.
 
 **What I learned:** _To be filled in by me._
 
+### Stage 5 follow-up: citation fix
+Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
+prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
+reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
+reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
+adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
+"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
+of the retrieved files. I also stopped the containers after the Compose check, which made the page
+say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
+ingest time out (120 s) once.
+
 ## Stage 3: Evaluation and tuning (2026-12-02)
 
 **What I asked the AI to do:** Write 20 covered + 4 uncovered questions, an eval script that reports
@@ -161,6 +172,17 @@ sweep), `tests/test_eval.py` (scoring logic tested without a model), and the rep
 
 **What I learned:** _To be filled in by me._
 
+### Stage 5 follow-up: citation fix
+Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
+prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
+reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
+reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
+adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
+"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
+of the retrieved files. I also stopped the containers after the Compose check, which made the page
+say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
+ingest time out (120 s) once.
+
 ## Stage 4: Tool calling (2026-12-02)
 
 **What I asked the AI to do:** Add `get_device_compliance(user_email)` over mock data in
@@ -195,6 +217,17 @@ tool support in both chat clients, `user_email` + `tool_calls` in the API, `data
 **Reviewed / changed / rejected:** _To be filled in by me._
 
 **What I learned:** _To be filled in by me._
+
+### Stage 5 follow-up: citation fix
+Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
+prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
+reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
+reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
+adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
+"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
+of the retrieved files. I also stopped the containers after the Compose check, which made the page
+say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
+ingest time out (120 s) once.
 
 
 ## Stage 5: Frontend, Docker Compose, CI (2026-12-02)
@@ -231,3 +264,14 @@ proxying instead of CORS in Docker; Ollama port not published; no streaming.
 **Reviewed / changed / rejected:** _To be filled in by me._
 
 **What I learned:** _To be filled in by me._
+
+### Stage 5 follow-up: citation fix
+Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
+prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
+reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
+reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
+adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
+"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
+of the retrieved files. I also stopped the containers after the Compose check, which made the page
+say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
+ingest time out (120 s) once.

@@ -169,3 +169,23 @@ one set, so they only catch regressions, not real-world quality. The first CI ru
 retrieval-eval job at the "install Ollama with its install script" step (the log needs a GitHub
 login, so the exact error was not read). CI now uses the official `ollama/ollama` image as a
 service container instead; it is tagged `latest`, so pinning a version would be stricter.
+
+## ADR-013: Never trust the model's citations; fix them in code
+**Status:** Accepted (after a user-visible bug)
+**Problem:** In the Compose check the answer text cited `[vpn-troubleshooting.md]` for a Wi-Fi question,
+although the sources list was right. Cause found by measurement: that file name is the example in the
+system prompt and the model copies it.
+**Measured (raw model output, 30 answerable questions, llama3.2, one run each):** old prompt 6 wrong or
+invented citations and 2 answers with none (4 of the 6 cited the prompt's VPN example); a reworded prompt
+5 wrong (now copying the "Excerpt from ..." header) and 9 with none. The rewording was **rejected** and the
+old prompt kept: prompt wording moves the errors around but does not remove them.
+**Decision:** `app/citations.py` runs on every answer. Any `[...]` group that is not a retrieved file is
+removed; parts naming a retrieved file are kept; if no valid citation is left, the best retrieved file is
+appended. The structured `sources` list was always correct and is unchanged.
+**Consequences / limits:**
+- The text can no longer cite a file that was not retrieved. It can still cite the wrong one of the
+  retrieved files, and an appended citation is the top source, not proof it supports every sentence.
+- The Stage 3 metric "answer text names the right runbook file" (80-90%) measured raw model output and is
+  now pass-by-construction for the retrieved-file case, so it no longer measures the model. Those
+  reports (eval/results*.md) pre-date this change.
+- Any other square-bracket text in an answer is also removed (the runbooks contain none).

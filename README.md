@@ -105,8 +105,10 @@ request (see [ADR-012](docs/DECISIONS.md)).
 - **Tool gating is a heuristic** tied to one runbook; one general how-to question still
   triggers the tool.
 - The CI retrieval gate does not run the chat model, so answer quality is not gated.
-- The model sometimes names the wrong runbook in its answer text (seen once in the Compose check:
-  it cited the VPN runbook for a Wi-Fi question) even though the sources list is correct.
+- Citations in the answer text are repaired in code (ADR-013) because the model often cites wrong
+  files (raw: 6 of 30 answers). The repaired citation is always a retrieved file, but that does not
+  prove it supports every sentence. The "names the right runbook" row above is raw model output
+  from before this fix.
 - Runbook content is fictional and the UI steps in it are not real.
 
 ## Next steps

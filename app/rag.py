@@ -4,6 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app.agent import run_agent
+from app.citations import sanitize_citations
 from app.db import RetrievedChunk
 from app.llm import ChatClient
 from app.prompts import (
@@ -85,4 +86,6 @@ def answer_question(
         if key not in seen:
             seen.add(key)
             sources.append(SourceRef(chunk.source, chunk.heading, round(chunk.score, 3)))
+    # Never trust the model's own citations (ADR-013): keep only retrieved files.
+    answer = sanitize_citations(answer, list(dict.fromkeys(s.source for s in sources)))
     return AskResult(answer, sources, answered_from_runbooks=True, tool_calls=records)
