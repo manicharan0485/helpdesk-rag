@@ -14,9 +14,10 @@ diagram, ADRs, `.gitignore`/`.env.example`, and 8 fictional IT runbooks.
 **What it generated:** Folder structure, `docs/architecture.md`, `docs/DECISIONS.md`
 (ADR-001 to ADR-007), 8 runbooks in `docs/runbooks/`, `.env.example`, `.gitignore`.
 
-**What I reviewed / changed / rejected:** _To be filled in by me after reading the files._
-Things I should check: that the ADR reasoning is something I can defend, and that runbook
-content is plausible.
+**What I reviewed / changed / rejected:**
+> DRAFT written by Claude from the project record. Keep only what is true for you, edit the rest.
+- Changed/rejected (record): nothing was rejected at this stage; the AI's first plan was accepted as the staged approach.
+- Reviewed (confirm before keeping): I read the ADRs and can explain each one; I skimmed the runbooks for plausibility.
 
 **Known limitations (honest):**
 - Runbooks are fictional. Their UI steps have NOT been checked against Microsoft's current
@@ -26,7 +27,9 @@ content is plausible.
 
 **Bugs found:** none yet (no code).
 
-**What I learned:** _To be filled in._
+**What I learned:**
+> DRAFT (Claude's suggestion, edit to match what you actually took away):
+- Writing the decisions and limits down before coding made later measurements easier to judge, because the threshold was explicitly a placeholder.
 
 ## Stage 1: Ingestion, chunking, embeddings, pgvector, top-3 retrieval (2026-12-02)
 
@@ -57,7 +60,11 @@ top-3 retrieval with scores, and tests.
    PowerShell cannot set an empty environment variable, so `.env` was still read. I only
    noticed because the pass count was identical. Redone by hiding `.env`: 11 passed, 4 skipped.
 
-**Reviewed / changed / rejected:** _To be filled in by me._
+**Reviewed / changed / rejected:**
+> DRAFT written by Claude from the record. Edit before relying on it.
+- Changed (record): the `localhost` to `127.0.0.1` fix and the invalid "no database" check were both corrected after being caught.
+- Rejected (record): the first "tests pass" result for the no-database run was not accepted, because the counts were identical to the database run.
+- Reviewed (confirm): I looked at the retrieval scores and at what each question matched.
 
 **Known problems (not fixed, on purpose):**
 - The hotel-expenses question scores 0.587, above the 0.55 placeholder threshold, so the
@@ -66,7 +73,10 @@ top-3 retrieval with scores, and tests.
   the threshold will be set in Stage 3 from a proper 24-question measurement.
 - The fake-embedding tests prove the plumbing and ordering, not retrieval quality.
 
-**What I learned:** _To be filled in by me._
+**What I learned:**
+> DRAFT (Claude's suggestion, edit to match what you actually took away):
+- A hung test can be a network-resolution problem, so run suspect network code with a timeout.
+- A verification that gives the same result as the baseline may not be testing anything.
 
 ## Stage 2: /ask, /health, guardrail, prompt with citations, chat clients (2026-12-02)
 
@@ -116,20 +126,16 @@ database, Ollama or network.
 - Server-side refusal fallbacks (an Anthropic beta feature) are not enabled; a refusal is turned
   into a clean 503 instead.
 
-**Reviewed / changed / rejected:** _To be filled in by me._
+**Reviewed / changed / rejected:**
+> DRAFT written by Claude from the record. Edit before relying on it.
+- Rejected (record): the first system prompt, because it made the model refuse questions it could answer (3 of 3 refused).
+- Changed (record): the prompt wording, the excerpt header format, and the rule that a refusal returns no sources.
+- Reviewed (confirm): I ran real questions and read the answers, not only the test results.
 
-**What I learned:** _To be filled in by me._
-
-### Stage 5 follow-up: citation fix
-Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
-prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
-reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
-reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
-adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
-"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
-of the retrieved files. I also stopped the containers after the Compose check, which made the page
-say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
-ingest time out (120 s) once.
+**What I learned:**
+> DRAFT (Claude's suggestion, edit to match what you actually took away):
+- A small local model over-refuses when the refusal rule is stated first and strictly.
+- Fake-client tests prove plumbing, not model behaviour; the live run found all three bugs.
 
 ## Stage 3: Evaluation and tuning (2026-12-02)
 
@@ -168,20 +174,16 @@ sweep), `tests/test_eval.py` (scoring logic tested without a model), and the rep
 - Latency is local CPU llama3.2 (13-19 s); not representative of the Claude API path, which has
   still not been run live.
 
-**Reviewed / changed / rejected:** _To be filled in by me._
+**Reviewed / changed / rejected:**
+> DRAFT written by Claude from the record. Edit before relying on it.
+- Rejected (record): the 0.648 threshold, after the hold-out set showed it blocked a valid question.
+- Rejected (record): any before/after claim for chunk size, overlap and top-k, because there was no measurable change.
+- Changed (record): threshold 0.55 to 0.60; task prefixes added (top-1 95% to 100%).
 
-**What I learned:** _To be filled in by me._
-
-### Stage 5 follow-up: citation fix
-Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
-prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
-reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
-reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
-adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
-"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
-of the retrieved files. I also stopped the containers after the Compose check, which made the page
-say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
-ingest time out (120 s) once.
+**What I learned:**
+> DRAFT (Claude's suggestion, edit to match what you actually took away):
+- A single question set can pick a threshold that only works on easy questions; a second set caught it.
+- A guardrail score can look fine while the model's own refusal does most of the work.
 
 ## Stage 4: Tool calling (2026-12-02)
 
@@ -214,20 +216,16 @@ tool support in both chat clients, `user_email` + `tool_calls` in the API, `data
 - `user_email` in the request body is a demo shortcut; real use needs SSO (ADR-011).
 - The audit log stores emails in a git-ignored file; real use needs retention and access rules.
 
-**Reviewed / changed / rejected:** _To be filled in by me._
+**Reviewed / changed / rejected:**
+> DRAFT written by Claude from the record. Edit before relying on it.
+- Rejected (record): trusting the model to decide whose data it may read; authorization is enforced in code instead.
+- Changed (record): the tool is now offered only when the retrieved runbooks are about device compliance (0% to 86% correct "don't call").
+- Reviewed (confirm): I read the authorization code and the refusal path myself.
 
-**What I learned:** _To be filled in by me._
-
-### Stage 5 follow-up: citation fix
-Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
-prompt's own example; a measurement confirmed it (4 of 6 wrong citations copied it). My first fix, a
-reworded prompt, was measured and did NOT help (5 wrong, but 9 answers with no citation vs 2), so I
-reverted it. Kept fix: `app/citations.py` strips citations of files that were not retrieved and
-adds the top retrieved file if none remains (ADR-013, 7 tests). Caveats: n=30, one run; the old
-"names the right runbook" metric is now pass-by-construction; the model can still pick a wrong one
-of the retrieved files. I also stopped the containers after the Compose check, which made the page
-say "failed to fetch" until I restarted them; a restart while a CPU-heavy measurement ran made
-ingest time out (120 s) once.
+**What I learned:**
+> DRAFT (Claude's suggestion, edit to match what you actually took away):
+- Security that depends on the model behaving is not security; the injection cases were blocked only because the check is in code.
+- A small model will call a tool on everything unless the tool is withheld.
 
 
 ## Stage 5: Frontend, Docker Compose, CI (2026-12-02)
@@ -261,9 +259,16 @@ proxying instead of CORS in Docker; Ollama port not published; no streaming.
   automatically; there are no frontend tests.
 - Claude API path still never run live.
 
-**Reviewed / changed / rejected:** _To be filled in by me._
+**Reviewed / changed / rejected:**
+> DRAFT written by Claude from the record. Edit before relying on it.
+- Rejected (record): the reworded prompt for citations (measured no better), and the CI install-script approach (failed).
+- Changed (record): citations repaired in code (ADR-013); refused lookups end with a fixed message (ADR-014); CI uses an Ollama service container.
+- Reviewed (confirm): I chatted with the running app and read the answers, which found the refusal problem.
 
-**What I learned:** _To be filled in by me._
+**What I learned:**
+> DRAFT (Claude's suggestion, edit to match what you actually took away):
+- Measure a prompt fix before keeping it; the reword looked plausible and made citations worse.
+- Chatting with the real app found a problem that 98 passing tests did not.
 
 ### Stage 5 follow-up: citation fix
 Bug: the Compose check showed `[vpn-troubleshooting.md]` cited for a Wi-Fi question. I suspected the
@@ -281,8 +286,7 @@ I chatted with the app in the browser pane. Four tests passed (VPN question, off
 for the signed-in user). The fifth, Bob asking about Alice's laptop, was safe (refused in code, logged) but the
 model's answer around the refusal was confused and cited a runbook, and took over two minutes. Fix (ADR-014):
 after a refused call the agent returns a fixed message without another model call (5 s for the same request).
-Tests: one updated, one added (98 total). Not re-run: the live tool eval. The reviewed/learned parts are still
-mine to fill in.
+Tests: one updated, one added (98 total). Not re-run at that point: the live tool eval (done later, see below).
 
 Tool eval re-run after the refusal fix (22:59): metrics identical, injection cases 35/47 s to 10 s. Built `eval/tool_report.html` (inline-SVG chart) and checked it in the browser pane; my first version had a script bug (`top` is a reserved browser name), found from the console error and fixed. Screenshot saved as docs/tool_eval_report.jpg. Still single runs on 15 questions.
 
